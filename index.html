@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>선문대 AI소프트웨어학과 · 2026 학과 행사 & 활동 아카이브</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel (브라우저 내 JSX 변환) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body { font-family: 'Pretendard', sans-serif; background-color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // 1. 학생 정보 (제출 캡처용 본인 학번으로 수정하세요)
+    const INITIAL_STUDENT = {
+      department: "AI소프트웨어학과",
+      studentId: "2020123456",
+      name: "김홍일"
+    };
+
+    // 2. 학과·학생회·봉사·전공 프로젝트 전체 일정 (네잎연구소 제외, 16건)
+    const INITIAL_EVENTS = [
+      {
+        id: 1,
+        title: "2026 서울 모의유엔(SMUN) 영어 스피치 & 본회의",
+        org: "대외 학술 활동",
+        category: "학술/글로벌",
+        date: "2026-04-15",
+        location: "서울 양재 aT센터",
+        status: "완료",
+        likes: 31,
+        summary: "글로벌 의제를 영어로 토론하고 예선 영어 스피치 평가를 수행한 대학생 모의유엔 대회입니다.",
+        details: "국제 현안 발제문 작성 및 영어 프레젠테이션을 통해 글로벌 커뮤니케이션 역량을 강화했습니다."
+      },
+      {
+        id: 2,
+        title: "G-SCHOOL 글로벌 썸머 나이트 (Global Summer Night)",
+        org: "선문대 G-SCHOOL 기획팀",
+        category: "학생회/축제",
+        date: "2026-05-20",
+        location: "선문대학교 캠퍼스 광장",
+        status: "완료",
+        likes: 64,
+        summary: "한국인 재학생과 외국인 유학생이 문화와 음식을 나누며 교류하는 대형 글로벌 문화 축제입니다.",
+        details: "G-SCHOOL 기획팀장으로서 전체 무대 구성, 부스 동선 및 참여형 이벤트 기획을 총괄했습니다."
+      },
+      {
+        id: 3,
+        title: "부안군 아동복지센터 4박 5일 교육·돌봄 봉사캠프",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-08-03",
+        location: "전북 부안군 지역아동센터",
+        status: "완료",
+        likes: 53,
+        summary: "6명의 대학생 봉사팀을 이끌고 5일간 지역 아동들에게 맞춤형 학습 및 체험 멘토링을 제공한 집중 캠프입니다.",
+        details: "8월 3일부터 7일까지 팀장으로서 일자별 커리큘럼 운영과 안전 관리를 총괄했습니다."
+      },
+      {
+        id: 4,
+        title: "중국 항저우 HUSS 글로벌 스마트시티 탐방 캠프",
+        org: "HUSS 인문사회융합인재양성사업단",
+        category: "학술/글로벌",
+        date: "2026-08-18",
+        location: "중국 항저우 (서호 · 문삼디지털생활거리)",
+        status: "완료",
+        likes: 47,
+        summary: "중국 스마트시티 인프라와 디지털 상권(文三数字生活街区)을 현장 답사하고 융합 아이디어를 도출한 글로벌 캠프입니다.",
+        details: "HUSS 서포터즈 및 지산학 아카데미 융합상 수상 경험을 바탕으로 현지 AI·플랫폼 사례를 분석했습니다."
+      },
+      {
+        id: 5,
+        title: "대천 해수욕장 리더십 워크숍 & 해변 비치코밍 봉사",
+        org: "학생자치기구 · 청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-09-05",
+        location: "충남 보령 대천해수욕장 일대",
+        status: "완료",
+        likes: 44,
+        summary: "하계 학생 리더십 워크숍에 이어 9월 다시 대천 해변을 찾아 해양 쓰레기와 폐유리를 수거한 환경 정화 봉사입니다.",
+        details: "수거한 바다유리(Sea Glass)를 분류하여 이후 업사이클링 공예 체험 재료로 활용했습니다."
+      },
+      {
+        id: 6,
+        title: "9월 지역사회 4대 기관 릴레이 재능기부 봉사",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-09-19",
+        location: "탕정한마음복지관 · 송악반딧불이센터 · 성정청소년문화의집",
+        status: "완료",
+        likes: 59,
+        summary: "어르신 스마트폰·AI 활용 교육, 아동 환경 보드게임, 분리배출 캠페인, 청소년 멘토링을 릴레이로 진행했습니다.",
+        details: "세대별 맞춤형 디지털 격차 해소와 환경 인식을 높이는 4개 기관 연계 사회공헌 프로젝트입니다."
+      },
+      {
+        id: 7,
+        title: "제41대 총학생회 '채움' 지역 상권 제휴 프로젝트",
+        org: "제41대 총학생회 채움 대외협력국",
+        category: "학생회/축제",
+        date: "2026-10-05",
+        location: "아산 탕정 · 선문대 인근 8개 제휴처",
+        status: "진행중",
+        likes: 76,
+        summary: "이삭토스트, 도스마스, 빽다방, 나이스짐, 신화정 등 8개 지역 매장과 공식 학생 할인 제휴 협약을 체결했습니다.",
+        details: "대외협력국장으로서 협약서 작성, 제휴 조건 협상 및 재학생 혜택 안내 홍보를 담당했습니다."
+      },
+      {
+        id: 8,
+        title: "아산탕정문예제전 초등학생 공예·타투 체험 부스",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-10-15",
+        location: "아산시 탕정면 행사장",
+        status: "완료",
+        likes: 49,
+        summary: "지역 초등학생들을 대상으로 열수축 플라스틱(슈링클스) 공예와 스티커 타투 체험을 운영한 지역 축제 봉사입니다.",
+        details: "미니 히트건을 활용한 키링 제작 체험으로 가족 단위 방문객의 높은 호응을 얻었습니다."
+      },
+      {
+        id: 9,
+        title: "아산시민체육관 지역 체육·문화 행사 운영 지원",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-10-18",
+        location: "아산시민체육관",
+        status: "완료",
+        likes: 37,
+        summary: "아산시민체육관에서 열린 지역 대규모 행사의 관람객 안내 및 현장 질서 유지를 지원한 운영 봉사입니다.",
+        details: "출입구 동선 안내와 부스 운영 보조를 통해 안전하고 원활한 행사 진행에 기여했습니다."
+      },
+      {
+        id: 10,
+        title: "2026 선문대학교 G-SCHOOL 할로윈 대축제",
+        org: "선문대 G-SCHOOL 기획팀",
+        category: "학생회/축제",
+        date: "2026-10-27",
+        location: "선문대학교 학생회관 및 야외 무대",
+        status: "완료",
+        likes: 84,
+        summary: "코스튬 콘테스트, 테마 포토존, 체험 부스가 어우러진 2학기 대표 야간 캠퍼스 축제입니다.",
+        details: "기획팀장으로서 행사 시나리오, 부스 배치, 안전 요원 운영 및 현장 진행을 총괄했습니다."
+      },
+      {
+        id: 11,
+        title: "레트로 축제 '추억의 달고나 만들기' 체험 봉사 부스",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-11-07",
+        location: "아산 지역 축제장",
+        status: "완료",
+        likes: 52,
+        summary: "지역민과 청소년이 함께 즐길 수 있는 레트로 감성의 달고나 뽑기 체험 부스를 운영한 재능기부 활동입니다.",
+        details: "현장 안전 수칙을 준수하며 재료 준비부터 체험 안내까지 전 과정을 봉사단원들과 함께 운영했습니다."
+      },
+      {
+        id: 12,
+        title: "전국 47개 상급종합병원 & 착한가격업소 지도 웹앱",
+        org: "AI소프트웨어학과 전공 프로젝트",
+        category: "전공/개발",
+        date: "2026-11-19",
+        location: "GitHub Pages 웹 배포",
+        status: "진행중",
+        likes: 68,
+        summary: "전국 47개 상급종합병원의 병상 수·진료과 통계와 인근 착한가격업소 좌표 데이터를 결합한 인터랙티브 지도 웹앱입니다.",
+        details: "Kakao Local REST API 좌표 변환과 병원 인근 리뷰 텍스트 마이닝 분석 프로젝트를 연계하여 확장 중입니다."
+      },
+      {
+        id: 13,
+        title: "2026 AI·SW 캡스톤디자인 및 학과 학술제",
+        org: "선문대 AI소프트웨어학과",
+        category: "전공/개발",
+        date: "2026-11-24",
+        location: "선문대학교 원화관 아트홀",
+        status: "완료",
+        likes: 71,
+        summary: "AI소프트웨어학과 재학생들의 웹/앱 개발 및 데이터 분석 프로젝트를 전시하고 발표하는 학과 대표 학술제입니다.",
+        details: "팀별 시연 부스 운영, 교수진 및 현직자 피드백, 우수 프로젝트 시상이 진행되었습니다."
+      },
+      {
+        id: 14,
+        title: "제2회 천안독립기념관 마라톤대회 운영 지원 봉사",
+        org: "청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-11-29",
+        location: "천안 독립기념관 일대",
+        status: "완료",
+        likes: 61,
+        summary: "마라톤 참가자 코스 안내, 급수대 지원 및 완주 메달·간식 배부를 맡은 대규모 스포츠 행사 봉사입니다.",
+        details: "서랑 봉사팀을 인솔하여 대회 안전 통제 및 원활한 러닝 코스 운영을 지원했습니다."
+      },
+      {
+        id: 15,
+        title: "45명 규모 ESG 대학생 연합 봉사 & 멘토링 성과보고",
+        org: "한국사회복지협의회 · 청년봉사단 서랑",
+        category: "봉사/ESG",
+        date: "2026-11-30",
+        location: "아산 · 천안 일대",
+        status: "완료",
+        likes: 67,
+        summary: "'동아리야, 멘토링하자!' 사업과 18회차에 걸친 45명 규모 ESG 봉사 프로젝트의 예산 집행 및 결과 보고를 완료했습니다.",
+        details: "참여율 데이터 정산, 250만 원 규모 사업비 집행 내역 정리 및 45인 개별 활동 소감 아카이빙을 마쳤습니다."
+      },
+      {
+        id: 16,
+        title: "일본 15개 도시 로컬 탐방 & TABILOG 웹앱 실증",
+        org: "AI소프트웨어학과 개인 프로젝트",
+        category: "전공/개발",
+        date: "2026-12-29",
+        location: "도쿄 · 오카야마 · 교토 · 오사카 등 15개 지역",
+        status: "예정",
+        likes: 92,
+        summary: "2026.12.29~2027.02.03 일정으로 일본 소도시와 거점 도시를 탐방하며 직접 개발한 3개국어 여행 웹앱 TABILOG를 현장에서 검증합니다.",
+        details: "Supabase 백엔드, 실시간 환율 변환, 일본 지도 검색 및 노션 CSV 백업 기능을 실제 여정에 적용합니다."
+      }
+    ];
+
+    // 3. 상단 네비게이션 컴포넌트 (학번 상시 표시)
+    function Navbar({ activeTab, setActiveTab, student, setStudent }) {
+      const [isEditingId, setIsEditingId] = useState(false);
+
+      return (
+        <header className="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+          <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg">
+                AI
+              </div>
+              <div>
+                <h1 className="font-bold text-lg leading-tight">선문대 {student.department}</h1>
+                <p className="text-xs text-slate-400">2026 학과 행사 · 학생회 · 봉사 · 프로젝트 아카이브</p>
+              </div>
+            </div>
+
+            {/* 화면 전환 탭 */}
+            <nav className="flex gap-1 bg-slate-800 p-1 rounded-lg">
+              {[
+                { id: "explore", label: "전체 활동 탐색 (16)" },
+                { id: "timeline", label: "연간 타임라인" },
+                { id: "apply", label: "참가 신청" }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+                    activeTab === tab.id
+                      ? "bg-blue-600 text-white shadow"
+                      : "text-slate-300 hover:text-white hover:bg-slate-700"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* 제출 캡처용 본인 학번 배지 */}
+            <div className="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sm">
+              <span className="text-blue-400 font-semibold">학번:</span>
+              {isEditingId ? (
+                <input
+                  type="text"
+                  value={student.studentId}
+                  onChange={(e) => setStudent({ ...student, studentId: e.target.value })}
+                  onBlur={() => setIsEditingId(false)}
+                  onKeyDown={(e) => e.key === "Enter" && setIsEditingId(false)}
+                  autoFocus
+                  className="bg-slate-700 text-white px-2 py-0.5 rounded w-28 text-sm outline-none border border-blue-500"
+                />
+              ) : (
+                <span
+                  onClick={() => setIsEditingId(true)}
+                  title="클릭하여 학번 수정"
+                  className="font-mono font-bold text-amber-300 cursor-pointer hover:underline"
+                >
+                  {student.studentId}
+                </span>
+              )}
+              <span className="text-slate-300">| {student.name}</span>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // 4. 카드형 뷰 컴포넌트
+    function EventCardGrid({ events, onSelectEvent, onToggleLike }) {
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {events.map((ev) => (
+            <div
+              key={ev.id}
+              className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+                    {ev.category}
+                  </span>
+                  <span
+                    className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                      ev.status === "진행중"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : ev.status === "예정"
+                        ? "bg-amber-100 text-amber-700"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {ev.status}
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-indigo-600 mb-1">{ev.org}</div>
+                <h3 className="font-bold text-lg text-slate-900 mb-2 leading-snug">{ev.title}</h3>
+                <p className="text-sm text-slate-600 mb-4 line-clamp-2">{ev.summary}</p>
+              </div>
+
+              <div>
+                <div className="text-xs text-slate-500 space-y-1 mb-4 border-t pt-3">
+                  <div>일시: {ev.date}</div>
+                  <div className="truncate">장소: {ev.location}</div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <button
+                    onClick={() => onToggleLike(ev.id)}
+                    className="text-sm px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition font-medium"
+                  >
+                    관심 ♥ {ev.likes}
+                  </button>
+                  <button
+                    onClick={() => onSelectEvent(ev)}
+                    className="text-sm px-4 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-blue-600 transition font-medium"
+                  >
+                    상세보기
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // 5. 테이블(비교)형 뷰 컴포넌트 (같은 정보를 표 구조로 표현)
+    function EventTableView({ events, onSelectEvent, onToggleLike }) {
+      return (
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                <th className="py-3.5 px-4">분류</th>
+                <th className="py-3.5 px-4">주관/소속</th>
+                <th className="py-3.5 px-4">행사 및 프로젝트명</th>
+                <th className="py-3.5 px-4">일정</th>
+                <th className="py-3.5 px-4">상태</th>
+                <th className="py-3.5 px-4 text-center">관심</th>
+                <th className="py-3.5 px-4 text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 text-sm">
+              {events.map((ev) => (
+                <tr key={ev.id} className="hover:bg-slate-50 transition">
+                  <td className="py-3.5 px-4 font-medium text-blue-700 whitespace-nowrap">{ev.category}</td>
+                  <td className="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">{ev.org}</td>
+                  <td className="py-3.5 px-4 font-bold text-slate-900">{ev.title}</td>
+                  <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{ev.date}</td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">
+                      {ev.status}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                    <button
+                      onClick={() => onToggleLike(ev.id)}
+                      className="text-rose-600 font-semibold hover:underline"
+                    >
+                      ♥ {ev.likes}
+                    </button>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => onSelectEvent(ev)}
+                      className="text-xs px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700"
+                    >
+                      상세
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    // 6. 상세 정보 모달 컴포넌트
+    function EventModal({ event, onClose, onGoApply }) {
+      if (!event) return null;
+      return (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex gap-2 items-center">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">
+                  {event.category} · {event.status}
+                </span>
+                <span className="text-xs font-semibold text-indigo-600">{event.org}</span>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-700 font-bold text-lg">
+                ✕
+              </button>
+            </div>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">{event.title}</h2>
+            <p className="text-sm text-slate-500 mb-4">
+              일시: {event.date} | 장소: {event.location}
+            </p>
+            <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 space-y-2 mb-6">
+              <p className="font-semibold text-slate-900">활동 개요</p>
+              <p>{event.summary}</p>
+              <p className="font-semibold text-slate-900 pt-2">주요 운영 및 성과</p>
+              <p>{event.details}</p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium hover:bg-slate-50"
+              >
+                닫기
+              </button>
+              <button
+                onClick={() => {
+                  onClose();
+                  onGoApply(event.title);
+                }}
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+              >
+                이 활동 신청/문의하기
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 7. 메인 앱 컴포넌트
+    function App() {
+      const [student, setStudent] = useState(INITIAL_STUDENT);
+      const [events, setEvents] = useState(INITIAL_EVENTS);
+      const [activeTab, setActiveTab] = useState("explore");
+      const [viewMode, setViewMode] = useState("card"); // 'card' vs 'table'
+      const [searchQuery, setSearchQuery] = useState("");
+      const [selectedCategory, setSelectedCategory] = useState("전체");
+      const [selectedEvent, setSelectedEvent] = useState(null);
+
+      // 참가 신청 폼 상태
+      const [selectedApplyEvent, setSelectedApplyEvent] = useState(INITIAL_EVENTS[15].title);
+      const [applyMessage, setApplyMessage] = useState("");
+      const [submissions, setSubmissions] = useState([]);
+
+      // 검색 및 카테고리 필터링된 결과
+      const filteredEvents = useMemo(() => {
+        return events.filter((ev) => {
+          const matchCategory = selectedCategory === "전체" || ev.category === selectedCategory;
+          const q = searchQuery.toLowerCase();
+          const matchSearch =
+            ev.title.toLowerCase().includes(q) ||
+            ev.org.toLowerCase().includes(q) ||
+            ev.summary.toLowerCase().includes(q) ||
+            ev.location.toLowerCase().includes(q);
+          return matchCategory && matchSearch;
+        });
+      }, [events, selectedCategory, searchQuery]);
+
+      const handleToggleLike = (id) => {
+        setEvents((prev) =>
+          prev.map((ev) => (ev.id === id ? { ...ev, likes: ev.likes + 1 } : ev))
+        );
+      };
+
+      const handleApplySubmit = (e) => {
+        e.preventDefault();
+        const newEntry = {
+          id: Date.now(),
+          studentId: student.studentId,
+          name: student.name,
+          eventTitle: selectedApplyEvent,
+          message: applyMessage || "참가 신청합니다.",
+          time: new Date().toLocaleTimeString()
+        };
+        setSubmissions([newEntry, ...submissions]);
+        setApplyMessage("");
+        alert(`${student.name}(${student.studentId})님의 [${selectedApplyEvent}] 신청이 완료되었습니다.`);
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <Navbar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            student={student}
+            setStudent={setStudent}
+          />
+
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+            {/* 탭 1: 전체 활동 탐색 */}
+            {activeTab === "explore" && (
+              <div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900">학과 행사 · 학생자치 · 봉사 아카이브</h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                      분야별 필터와 검색으로 활동을 찾고, 카드형과 테이블형 뷰의 정보 표현 방식을 비교해 보세요.
+                    </p>
+                  </div>
+
+                  {/* 뷰 전환 토글 버튼 */}
+                  <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 self-start">
+                    <span className="text-xs font-semibold text-slate-500 px-2">보기 방식:</span>
+                    <button
+                      onClick={() => setViewMode("card")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        viewMode === "card"
+                          ? "bg-blue-600 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      카드형 뷰
+                    </button>
+                    <button
+                      onClick={() => setViewMode("table")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        viewMode === "table"
+                          ? "bg-blue-600 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      테이블형 뷰 (비교)
+                    </button>
+                  </div>
+                </div>
+
+                {/* 검색 및 카테고리 필터 바 */}
+                <div className="bg-white p-4 rounded-xl border border-slate-200 mb-6 flex flex-col md:flex-row gap-3 justify-between">
+                  <div className="flex flex-wrap gap-2">
+                    {["전체", "봉사/ESG", "학생회/축제", "전공/개발", "학술/글로벌"].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${
+                          selectedCategory === cat
+                            ? "bg-slate-900 text-white"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="행사명, 주관단체, 장소 검색..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="border border-slate-300 rounded-lg px-3.5 py-1.5 text-sm w-full md:w-72 focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+
+                {/* 조건부 렌더링: 카드형 vs 테이블형 */}
+                {filteredEvents.length === 0 ? (
+                  <div className="text-center py-16 bg-white rounded-xl border border-slate-200 text-slate-500">
+                    검색 조건에 일치하는 활동이 없습니다.
+                  </div>
+                ) : viewMode === "card" ? (
+                  <EventCardGrid
+                    events={filteredEvents}
+                    onSelectEvent={setSelectedEvent}
+                    onToggleLike={handleToggleLike}
+                  />
+                ) : (
+                  <EventTableView
+                    events={filteredEvents}
+                    onSelectEvent={setSelectedEvent}
+                    onToggleLike={handleToggleLike}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* 탭 2: 연간 일정 타임라인 화면 */}
+            {activeTab === "timeline" && (
+              <div className="max-w-3xl mx-auto">
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">2026 연간 활동 타임라인</h2>
+                <p className="text-sm text-slate-600 mb-6">
+                  동일한 학과·학생회·봉사 데이터를 날짜순 타임라인 구조로 재구성한 화면입니다.
+                </p>
+                <div className="relative border-l-2 border-blue-600 ml-3 space-y-6">
+                  {[...events]
+                    .sort((a, b) => a.date.localeCompare(b.date))
+                    .map((ev) => (
+                      <div key={ev.id} className="ml-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative">
+                        <span className="w-3.5 h-3.5 bg-blue-600 rounded-full absolute -left-[31px] top-6 ring-4 ring-blue-100"></span>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-bold text-blue-600">{ev.date}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-indigo-600">{ev.org}</span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                              {ev.category}
+                            </span>
+                          </div>
+                        </div>
+                        <h3 className="font-bold text-lg text-slate-900">{ev.title}</h3>
+                        <p className="text-sm text-slate-600 mt-1">{ev.summary}</p>
+                        <div className="mt-3 text-xs text-slate-500">장소: {ev.location}</div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* 탭 3: 참가 신청 및 실시간 내역 화면 */}
+            {activeTab === "apply" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form
+                  onSubmit={handleApplySubmit}
+                  className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4"
+                >
+                  <h2 className="text-xl font-bold text-slate-900">행사 및 봉사 참가 신청</h2>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">신청자 학번 (자동 연동)</label>
+                    <input
+                      type="text"
+                      value={student.studentId}
+                      onChange={(e) => setStudent({ ...student, studentId: e.target.value })}
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 font-mono font-bold"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">신청자 성명</label>
+                    <input
+                      type="text"
+                      value={student.name}
+                      onChange={(e) => setStudent({ ...student, name: e.target.value })}
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">참여 희망 활동 선택</label>
+                    <select
+                      value={selectedApplyEvent}
+                      onChange={(e) => setSelectedApplyEvent(e.target.value)}
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    >
+                      {events.map((ev) => (
+                        <option key={ev.id} value={ev.title}>
+                          [{ev.org}] {ev.title} ({ev.date})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">참가 각오 / 문의사항</label>
+                    <textarea
+                      rows="3"
+                      placeholder="예: 봉사팀 지원 및 행사 운영 스태프로 참여 희망합니다."
+                      value={applyMessage}
+                      onChange={(e) => setApplyMessage(e.target.value)}
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    ></textarea>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 transition"
+                  >
+                    신청서 제출하기
+                  </button>
+                </form>
+
+                {/* 실시간 신청 내역 리스트 */}
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                  <h3 className="text-lg font-bold text-slate-900 mb-4">
+                    실시간 신청 내역 ({submissions.length}건)
+                  </h3>
+                  {submissions.length === 0 ? (
+                    <p className="text-sm text-slate-500 py-10 text-center">
+                      아직 제출된 신청 내역이 없습니다. 왼쪽 폼에서 신청해 보세요.
+                    </p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {submissions.map((sub) => (
+                        <li key={sub.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+                          <div className="flex justify-between font-bold text-slate-900">
+                            <span>{sub.eventTitle}</span>
+                            <span className="text-xs text-blue-600">{sub.time}</span>
+                          </div>
+                          <div className="text-xs text-slate-600 mt-1">
+                            신청자: {sub.name} ({sub.studentId})
+                          </div>
+                          <p className="text-xs text-slate-700 mt-1.5 bg-white p-2 rounded border">
+                            {sub.message}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* 상세 보기 모달 */}
+          <EventModal
+            event={selectedEvent}
+            onClose={() => setSelectedEvent(null)}
+            onGoApply={(title) => {
+              setSelectedApplyEvent(title);
+              setActiveTab("apply");
+            }}
+          />
+
+          {/* 하단 푸터 (학번 재확인) */}
+          <footer className="bg-slate-900 text-slate-400 text-xs py-4 text-center">
+            선문대학교 {student.department} 웹프로그래밍 14주차 실습 | 학번: <strong className="text-white">{student.studentId}</strong> ({student.name})
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
